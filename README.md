@@ -5,11 +5,11 @@
 </h1>
 
   <p align="center">
-	<a target="_blank" href="https://github.com/Dreamacro/clash/releases/tag/v1.13.0">
-    <img src="https://img.shields.io/badge/Clash-v1.13.0-blue.svg">
-    </a>
+	<a target="_blank" href="https://github.com/vernesong/OpenClash/releases/latest">
+	<img src="https://img.shields.io/badge/OpenClash-v0.45.121--beta-blue.svg">
+	</a>
   </p>
-  
+
 
 <p align="center">
 本插件是一个可运行在 OpenWrt 上的<a href="https://github.com/Dreamacro/clash" target="_blank"> Clash </a>客户端
@@ -67,49 +67,27 @@
 编译
 ---
 
-
-从 OpenWrt 的 [SDK](https://archive.openwrt.org/snapshots/trunk/ar71xx/generic/OpenWrt-SDK-ar71xx-generic_gcc-5.3.0_musl-1.1.16.Linux-x86_64.tar.bz2) 编译
-```bash
-# 解压下载好的 SDK
-tar xjf OpenWrt-SDK-ar71xx-generic_gcc-5.3.0_musl-1.1.16.Linux-x86_64.tar.bz2
-cd OpenWrt-SDK-ar71xx-*
-
-# Clone 项目
-mkdir package/luci-app-openclash
-cd package/luci-app-openclash
-git init
-git remote add -f origin https://github.com/vernesong/OpenClash.git
-git config core.sparsecheckout true
-echo "luci-app-openclash" >> .git/info/sparse-checkout
-git pull --depth 1 origin master
-git branch --set-upstream-to=origin/master master
-
-# 编译 po2lmo (如果有po2lmo可跳过)
-pushd luci-app-openclash/tools/po2lmo
-make && sudo make install
-popd
-
-# 开始编译
-
-# 先回退到SDK主目录
-cd ../..
-make package/luci-app-openclash/luci-app-openclash/compile V=99
-
-# IPK文件位置
-./bin/ar71xx/packages/base/luci-app-openclash_0.39.7-beta_all.ipk
-```
+使用与你的目标固件相同分支的 OpenWrt SDK：
 
 ```bash
-# 同步源码
-cd package/luci-app-openclash/luci-app-openclash
-git pull
+# 在 OpenWrt SDK 根目录中准备插件源码
+mkdir -p package/luci-app-openclash
+cp -a /path/to/OpenClash/luci-app-openclash/. package/luci-app-openclash/
 
-# 您也可以直接拷贝 `luci-app-openclash` 文件夹至其他 `OpenWrt` 项目的 `Package` 目录下随固件编译
+# 编译 po2lmo（已有 po2lmo 时可跳过）
+cd package/luci-app-openclash/tools/po2lmo
+make
+sudo make install
 
-make menuconfig
-# 选择要编译的包 LuCI -> Applications -> luci-app-openclash
-
+# 回到 OpenWrt SDK 根目录并编译插件
+cd ../../../..
+make defconfig
+make package/luci-app-openclash/compile V=s
 ```
+
+编译完成后，IPK 通常位于 `bin/packages/*/*/luci-app-openclash_*.ipk`。
+
+也可以在 `make menuconfig` 的 `LuCI -> Applications` 中选择 `luci-app-openclash`。
 
 
 许可
